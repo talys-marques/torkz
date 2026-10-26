@@ -1,0 +1,40 @@
+---
+import { url } from '../../../lib/url.mjs';
+import Base from '../../../layouts/Base.astro';
+import CatalogBrowser from '../../../components/CatalogBrowser.astro';
+import { catalogo } from '../../../lib/catalogo.mjs';
+import { breadcrumbLd, itemListLd } from '../../../lib/seo.mjs';
+import { SITE } from '../../../../config/site.mjs';
+
+export function getStaticPaths() {
+  return catalogo().categorias.flatMap((categoria) =>
+    categoria.subcategorias.map((sub) => ({ params: { categoria: categoria.slug, sub: sub.slug }, props: { categoria, sub } }))
+  );
+}
+
+const { categoria, sub } = Astro.props;
+const breadcrumbs = [
+  { label: 'Início', href: url('/') },
+  { label: 'Produtos', href: url('/produtos/') },
+  { label: categoria.nome, href: categoria.url },
+  { label: sub.nome, href: sub.url },
+];
+const total = sub.produtos.length;
+const descricao = `${total} ${total === 1 ? 'opção' : 'opções'} de ${sub.nome.toLocaleLowerCase(SITE.idioma)} ${SITE.nome}, da linha ${categoria.nome}.`;
+---
+
+<Base
+  title={`${sub.nome} — ${categoria.nome}`}
+  description={`${descricao} Veja fotos, especificações técnicas e onde comprar.`}
+  image={sub.produtos[0]?.imagens[0]?.src}
+  jsonLd={[breadcrumbLd(breadcrumbs), itemListLd(sub.produtos)]}
+>
+  <CatalogBrowser
+    titulo={sub.nome}
+    descricao={descricao}
+    produtos={sub.produtos}
+    breadcrumbs={breadcrumbs}
+    categoriaAtual={categoria.slug}
+    subAtual={sub.slug}
+  />
+</Base>

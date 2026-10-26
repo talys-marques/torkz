@@ -1,0 +1,28 @@
+---
+import { url } from '../../lib/url.mjs';
+import Base from '../../layouts/Base.astro';
+import CatalogBrowser from '../../components/CatalogBrowser.astro';
+import { catalogo } from '../../lib/catalogo.mjs';
+import { breadcrumbLd, itemListLd } from '../../lib/seo.mjs';
+import { SITE } from '../../../config/site.mjs';
+
+const { produtos, categorias } = catalogo();
+const breadcrumbs = [
+  { label: 'Início', href: url('/') },
+  { label: 'Produtos', href: url('/produtos/') },
+];
+const nomes = categorias.map((c) => c.nome.toLocaleLowerCase(SITE.idioma)).join(', ');
+---
+
+<Base
+  title="Produtos"
+  description={`Catálogo completo ${SITE.nome}: ${nomes}. Veja fotos, especificações técnicas e onde comprar.`}
+  jsonLd={[breadcrumbLd(breadcrumbs), itemListLd(produtos)]}
+>
+  <CatalogBrowser
+    titulo="Produtos"
+    descricao="Busque pelo nome, pela linha ou pelo código (SKU)."
+    produtos={produtos}
+    breadcrumbs={breadcrumbs}
+  />
+</Base>

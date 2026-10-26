@@ -1,0 +1,193 @@
+---
+import { url } from '../lib/url.mjs';
+import Icon from './Icon.astro';
+import { catalogo } from '../lib/catalogo.mjs';
+import { temCatalogos, temRevendas } from '../lib/navegacao.mjs';
+import { SITE, MARCA } from '../../config/site.mjs';
+import { TEXTOS, FAQ, GARANTIA } from '../../config/conteudo.mjs';
+
+const { categorias } = catalogo();
+const { rua, cidade, uf, cep } = SITE.endereco;
+---
+
+<footer class="footer">
+  <div class="footer__band" aria-hidden="true">
+    {categorias.map((c) => <span data-categoria={c.slug} />)}
+  </div>
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <div class="footer__logo">
+        <img src={MARCA.logoNegativo} alt={SITE.nome} width={MARCA.logoLargura} loading="lazy" />
+        {SITE.slogan && <span>{SITE.slogan}</span>}
+      </div>
+      {TEXTOS.rodape && <p>{TEXTOS.rodape}</p>}
+      <div class="footer__contact">
+        {
+          SITE.whatsapp && (
+            <a href={`https://wa.me/${SITE.whatsapp.numero}`} target="_blank" rel="noopener">
+              <Icon name="whatsapp" /> {SITE.whatsapp.exibicao}
+            </a>
+          )
+        }
+        <a href={`mailto:${SITE.email}`}><Icon name="mail" /> {SITE.email}</a>
+      </div>
+    </div>
+
+    <nav class="footer__col" aria-label="Produtos">
+      <h2>Produtos</h2>
+      <ul>
+        {
+          categorias.map((c) => (
+            <li>
+              <a href={c.url}>{c.nome}</a>
+            </li>
+          ))
+        }
+        <li><a href={url('/produtos/')}>Todos os produtos</a></li>
+        {temCatalogos && <li><a href={url('/catalogos/')}>Catálogos</a></li>}
+      </ul>
+    </nav>
+
+    <nav class="footer__col" aria-label="Institucional">
+      <h2>{SITE.nome}</h2>
+      <ul>
+        {TEXTOS.sobre && <li><a href={url('/#quemsomos')}>Quem somos</a></li>}
+        {temRevendas && <li><a href={url('/#ondeencontrar')}>Onde encontrar</a></li>}
+        {FAQ.length > 0 && <li><a href={url('/#faq')}>Perguntas frequentes</a></li>}
+      </ul>
+    </nav>
+
+    <nav class="footer__col" aria-label="Atendimento">
+      <h2>Atendimento</h2>
+      <ul>
+        <li><a href={url('/atendimento-ao-cliente/')}>Fale conosco</a></li>
+        {GARANTIA.length > 0 && <li><a href={url('/atendimento-ao-cliente/#garantia')}>Garantia</a></li>}
+        <li><a href={url('/atendimento-ao-cliente/#formulario')}>Enviar mensagem</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container footer__legal">
+    <p>{SITE.empresa}</p>
+    <p>{rua} · {cidade} – {uf} · CEP {cep}</p>
+    <p>© {new Date().getFullYear()} {SITE.nome}. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--dark);
+    color: color-mix(in srgb, var(--on-dark) 78%, transparent);
+  }
+
+  /* One stripe per category color */
+  .footer__band {
+    display: flex;
+    height: 0.5rem;
+  }
+
+  .footer__band span {
+    flex: 1;
+    background: var(--cat);
+  }
+
+  .footer__grid {
+    padding-top: clamp(3rem, 2rem + 4vw, 5rem);
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .footer__brand {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 24rem;
+  }
+
+  .footer__logo {
+    display: inline-grid;
+    justify-items: start;
+    gap: 0.55rem;
+    color: var(--on-dark);
+  }
+
+  .footer__logo span {
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+
+  .footer__contact {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .footer__contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--on-dark);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .footer__contact svg {
+    width: 1.15rem;
+  }
+
+  .footer__col h2 {
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--on-dark) 60%, transparent);
+  }
+
+  .footer__col ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__col a {
+    color: color-mix(in srgb, var(--on-dark) 90%, transparent);
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    color: var(--on-dark);
+    text-decoration: underline;
+  }
+
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent);
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, var(--on-dark) 60%, transparent);
+  }
+
+  .footer__legal p:last-child {
+    margin-left: auto;
+  }
+
+  @media (max-width: 56rem) {
+    .footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+
+    .footer__legal p:last-child {
+      margin-left: 0;
+    }
+  }
+</style>

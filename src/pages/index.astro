@@ -1,0 +1,694 @@
+---
+import { url } from '../lib/url.mjs';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { catalogo } from '../lib/catalogo.mjs';
+import { faqLd, websiteLd } from '../lib/seo.mjs';
+import { ondeEncontrarUrl, temCatalogos, temRevendas } from '../lib/navegacao.mjs';
+import { REVENDAS, SITE, HOME } from '../../config/site.mjs';
+import { TEXTOS, FAQ } from '../../config/conteudo.mjs';
+
+const { produtos, categorias, hero, destaques, catalogos } = catalogo();
+const totalSubs = new Set(categorias.flatMap((c) => c.subcategorias.map((s) => s.slug))).size;
+const [heroMain, ...heroSide] = hero;
+const { home, sobre } = TEXTOS;
+const { banner } = HOME;
+---
+
+<Base jsonLd={[websiteLd(), ...(FAQ.length ? [faqLd()] : [])]} image={banner?.imagem ?? heroMain?.src}>
+  <!-- Hero -->
+  <section class:list={['hero', { 'hero--banner': banner }]} id="home" style={banner?.fundo ? `--hero-bg: url('${banner.fundo}')` : undefined}>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <span class="eyebrow">{SITE.slogan}</span>
+        <h1>{home.titulo}</h1>
+        <p class="lead">{home.lead}</p>
+        <div class="hero__cta">
+          <a class="btn" href={url('/produtos/')}>Conhecer os produtos <Icon name="arrow-right" /></a>
+          <a class="btn btn--ghost" href={ondeEncontrarUrl}>Onde encontrar</a>
+        </div>
+        <dl class="hero__stats">
+          <div><dt>Produtos</dt><dd>{produtos.length}</dd></div>
+          <div><dt>Linhas</dt><dd>{totalSubs}</dd></div>
+          {home.destaqueNumero && <div><dt>{home.destaqueNumero.rotulo}</dt><dd>{home.destaqueNumero.valor}</dd></div>}
+        </dl>
+      </div>
+      {
+        banner ? (
+          <div class="hero__banner">
+            <img src={banner.imagem} width={banner.largura} height={banner.altura} alt={banner.alt} fetchpriority="high" />
+          </div>
+        ) : heroMain && (
+          <div class="hero__media" data-count={hero.length}>
+            <figure class="hero__main">
+              <img src={heroMain.src} width={heroMain.w} height={heroMain.h} alt={heroMain.alt} fetchpriority="high" />
+            </figure>
+            {heroSide.map((img) => (
+              <figure class="hero__side">
+                <img src={img.thumb} width={img.tw} height={img.th} alt={img.alt} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section" id="produtos">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <span class="eyebrow">Nossos produtos</span>
+          <h2>Ferramentas para cada etapa do trabalho.</h2>
+        </div>
+        <a class="link-arrow" href={url('/produtos/')}>Ver todos os produtos <Icon name="arrow-right" /></a>
+      </div>
+      <div class="categories">
+        {
+          categorias.map((c) => (
+            <article class="category" data-categoria={c.slug}>
+              <a href={c.url} class="category__media" tabindex="-1" aria-hidden="true">
+                {c.capa && <img src={c.capa.thumb} width={c.capa.tw} height={c.capa.th} alt="" loading="lazy" />}
+              </a>
+              <div class="category__body">
+                <h3>
+                  <a href={c.url}>{c.nome}</a>
+                </h3>
+                <p>{c.resumo}</p>
+                <ul class="chips">
+                  {c.subcategorias.slice(0, 5).map((s) => (
+                    <li>
+                      <a class="chip" href={s.url}>
+                        {s.nome}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a class="link-arrow" href={c.url}>
+                  {c.produtos.length} produtos em {c.nome} <Icon name="arrow-right" />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights -->
+  {
+    destaques.length > 0 && (
+      <section class="section section--white">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head__text">
+              <span class="eyebrow">Destaques</span>
+              <h2>Força para realizar</h2>
+            </div>
+          </div>
+          <ul class="product-grid highlights">
+            {destaques.map((p) => (
+              <ProductCard produto={p} />
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- About -->
+  {
+    sobre && (
+      <section class="section section--dark about" id="quemsomos">
+        <div class="container about__grid">
+          <div class="about__title">
+            <span class="eyebrow">Quem somos</span>
+            <h2>{sobre.titulo}</h2>
+            {sobre.imagem && <img class="about__img" src={sobre.imagem.src} width={sobre.imagem.largura} height={sobre.imagem.altura} alt={sobre.imagem.alt} loading="lazy" />}
+          </div>
+          <div class="about__text">
+            {sobre.paragrafos.map((texto, i) => (
+              <p class={i === 0 ? 'lead' : undefined}>{texto}</p>
+            ))}
+            {sobre.valores.length > 0 && (
+              <ul class="about__values">
+                {sobre.valores.map((v, i) => (
+                  <li data-categoria={categorias[i % categorias.length]?.slug}>
+                    <Icon name={v.icone} />
+                    <span>
+                      <strong>{v.titulo}</strong> {v.texto}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Catalogs -->
+  {
+    temCatalogos && (
+      <section class="section section--deep">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head__text">
+              <span class="eyebrow">Catálogos</span>
+              <h2>Todas as linhas em detalhes</h2>
+              <p>Baixe os catálogos completos, com fotos, medidas e especificações de cada produto.</p>
+            </div>
+            <a class="link-arrow" href={url('/catalogos/')}>
+              Ver todos os catálogos <Icon name="arrow-right" />
+            </a>
+          </div>
+          <ul class="catalog-strip">
+            {catalogos.map((c) => (
+              <li>
+                <a href={url('/catalogos/')} class="catalog-strip__item">
+                  {c.capaImg && <img src={c.capaImg.thumb} width={c.capaImg.tw} height={c.capaImg.th} alt="" loading="lazy" />}
+                  <span>{c.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Where to buy -->
+  {
+    temRevendas && (
+      <section class="section" id="ondeencontrar">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-head__text">
+              <span class="eyebrow">Onde encontrar</span>
+              <h2>Compre em lojas e revendas autorizadas</h2>
+              <p>Este site é um catálogo. Na hora da compra, você é atendido por um parceiro de confiança.</p>
+            </div>
+          </div>
+          <ul class="stores">
+            {REVENDAS.map((r) => (
+              <li class="store">
+                <div class="store__logo">{r.logo ? <img src={r.logo} alt={r.nome} loading="lazy" /> : <Icon name="store" />}</div>
+                <div class="store__body">
+                  <h3>{r.nome}</h3>
+                  <p class="muted">{r.tipo}</p>
+                </div>
+                {r.link && (
+                  <a class="btn btn--ghost store__cta" href={r.link} target="_blank" rel="noopener">
+                    <Icon name={r.link.includes('wa.me') ? 'whatsapp' : 'store'} />
+                    {r.acao}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FAQ -->
+  {
+    FAQ.length > 0 && (
+      <section class="section section--white" id="faq">
+        <div class="container faq-grid">
+          <div class="section-head__text">
+            <span class="eyebrow">Perguntas frequentes</span>
+            <h2>Dúvidas?</h2>
+            <p class="lead">Veja as respostas mais procuradas. Se não encontrar o que precisa, fale com o nosso atendimento.</p>
+            <a class="link-arrow" href={url('/atendimento-ao-cliente/')}>
+              Ir para o atendimento <Icon name="arrow-right" />
+            </a>
+          </div>
+          <Faq />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Contact -->
+  <section class="section section--tight" id="contato">
+    <div class="container">
+      <div class="contact-band">
+        <div>
+          <span class="eyebrow">Contato</span>
+          <h2>Precisa de ajuda com um produto ou com a garantia?</h2>
+        </div>
+        <div class="contact-band__actions">
+          {
+            SITE.whatsapp && (
+              <a class="btn" href={`https://wa.me/${SITE.whatsapp.numero}`} target="_blank" rel="noopener">
+                <Icon name="whatsapp" /> {SITE.whatsapp.exibicao}
+              </a>
+            )
+          }
+          <a class="btn btn--ghost" href={`mailto:${SITE.email}`}><Icon name="mail" /> {SITE.email}</a>
+          <a class="btn btn--ghost" href={url('/atendimento-ao-cliente/#formulario')}>Enviar mensagem</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+
+  .hero__text {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .hero h1 {
+    font-size: var(--step-4);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+  }
+
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__stats {
+    display: flex;
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    margin: 1rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .hero__stats div {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .hero__stats dt {
+    order: 2;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+
+  .hero__stats dd {
+    margin: 0;
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .hero__media {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.85rem;
+    aspect-ratio: 1.25;
+  }
+
+  .hero__media figure {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-deep);
+  }
+
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__main {
+    position: relative;
+    grid-row: 1 / 3;
+  }
+
+  /* Brand banner: photo over the concrete background of the brand */
+  .hero--banner {
+    background: var(--bg-deep) var(--hero-bg) center / cover no-repeat;
+  }
+
+  .hero--banner .hero__stats {
+    border-top-color: rgb(16 38 59 / 0.2);
+  }
+
+  .hero__banner img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 24px 30px rgb(16 38 59 / 0.25));
+  }
+
+  /* Fewer than 3 hero photos: one fills the area, two sit side by side */
+  .hero__media[data-count='1'] {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__media[data-count='2'] .hero__side {
+    grid-row: 1 / 3;
+  }
+
+  /* Categories */
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  }
+
+  .category {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .category__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--cat);
+    border-bottom: 6px solid var(--cat);
+  }
+
+  .category__media img {
+    width: 100%;
+    height: 100%;
+    padding: 1.25rem;
+    background: #fff;
+    object-fit: contain;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .category:hover .category__media img {
+    transform: scale(1.04);
+  }
+
+  .category__body {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  .category__body h3 {
+    font-size: var(--step-2);
+  }
+
+  .category__body h3 a {
+    text-decoration: none;
+  }
+
+  .category__body p {
+    color: var(--ink-2);
+  }
+
+  .category__body .chips {
+    margin-bottom: 0.5rem;
+  }
+
+  .category__body .chip {
+    background: var(--bg);
+    border-color: transparent;
+    font-size: 0.8125rem;
+  }
+
+  .category__body .chip:hover {
+    border-color: var(--ink);
+  }
+
+  .category__body .link-arrow {
+    justify-self: start;
+  }
+
+  /* 8 highlights: always full rows (4, then 2 on small screens) */
+  .highlights {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 56rem) {
+    .highlights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* About */
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 1rem + 4vw, 6rem);
+  }
+
+  .about__title {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .about h2 {
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .about__text {
+    display: grid;
+    gap: 1.25rem;
+    color: color-mix(in srgb, var(--on-dark) 78%, transparent);
+  }
+
+  .about__text .lead {
+    color: var(--on-dark);
+  }
+
+  .about__values {
+    display: grid;
+    gap: 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent);
+  }
+
+  .about__values li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--on-dark) 12%, transparent);
+  }
+
+  .about__values svg {
+    width: 1.4rem;
+    flex: none;
+    color: var(--cat);
+  }
+
+  /* Torkz: slanted top edge, as in the brand pieces */
+  .about {
+    clip-path: polygon(0 2.5rem, 38% 2.5rem, calc(38% + 2.5rem) 0, 100% 0, 100% 100%, 0 100%);
+    padding-top: calc(clamp(2.5rem, 1.5rem + 4vw, 4.5rem) + 2.5rem);
+    margin-top: -2.5rem;
+  }
+
+  .about__values svg {
+    color: #5b9cf0;
+  }
+
+  .about__img {
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-top: 1rem;
+  }
+
+  .about__values strong {
+    color: var(--on-dark);
+  }
+
+  /* Catalog strip */
+  .catalog-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .catalog-strip__item {
+    display: grid;
+    gap: 0.75rem;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .catalog-strip__item img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: #fff;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+
+  .catalog-strip__item:hover img {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  /* Stores */
+  .stores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .store {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+  }
+
+  .store__logo {
+    display: grid;
+    place-items: center;
+    height: 6rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    border: 1px solid var(--line-soft);
+  }
+
+  .store__logo img {
+    max-height: 4.5rem;
+    max-width: 70%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Store without a logo file: generic icon */
+  .store__logo > svg {
+    width: 2rem;
+    color: var(--ink-3);
+  }
+
+  .store__body h3 {
+    font-size: 1.125rem;
+  }
+
+  .store__body p {
+    font-size: 0.875rem;
+  }
+
+  .store__cta {
+    width: 100%;
+  }
+
+  /* FAQ */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 1rem + 4vw, 6rem);
+    align-items: start;
+  }
+
+  .faq-grid h2 {
+    font-size: var(--step-3);
+  }
+
+  .faq-grid .link-arrow {
+    justify-self: start;
+  }
+
+  /* Contact */
+  .contact-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: calc(var(--radius) * 1.5);
+  }
+
+  .contact-band > div:first-child {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 30rem;
+  }
+
+  .contact-band h2 {
+    font-size: var(--step-2);
+  }
+
+  .contact-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 64rem) {
+    .catalog-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .hero__grid,
+    .about__grid,
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__media {
+      aspect-ratio: 1.15;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .catalog-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero__stats {
+      gap: 1.25rem;
+    }
+
+    .contact-band__actions .btn {
+      width: 100%;
+    }
+
+    .faq-grid :global(.faq__item p) {
+      padding-right: 0;
+    }
+  }
+</style>
